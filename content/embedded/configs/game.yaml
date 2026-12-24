@@ -1,0 +1,8 @@
+engine:
+
+  ebitengine:
+    title: "Jade Game"
+    window:
+      width: 800
+      height: 600
+    fullscreen: false
