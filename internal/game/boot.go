@@ -1,14 +1,11 @@
 package game
 
 import (
-	"bytes"
-	"fmt"
 	"io/fs"
-
-	"go.yaml.in/yaml/v3"
 
 	"github.com/adm87/jade/content"
 	"github.com/adm87/jade/internal/game/config"
+	"github.com/adm87/jade/internal/game/draw"
 	"github.com/adm87/jade/pkg/engine"
 	"github.com/adm87/jade/pkg/resources"
 )
@@ -32,7 +29,9 @@ func Boot(params Parameters) error {
 		return err
 	}
 
-	return engine.Run(cfg.Engine)
+	return engine.Run(cfg.Engine,
+		engine.WithDrawer(&draw.Drawer{}),
+	)
 }
 
 func mountContentSource(root string) (fs.FS, error) {
@@ -51,18 +50,9 @@ func mountContentSource(root string) (fs.FS, error) {
 func loadGameConfig(fsys fs.FS) (*config.Config, error) {
 	var cfg config.Config
 
-	raw, err := fs.ReadFile(fsys, configPath)
-	if err != nil {
-		return nil, fmt.Errorf("load config: %w", err)
+	if err := config.LoadConfig(fsys, configPath, &cfg); err != nil {
+		return nil, err
 	}
 
-	dec := yaml.NewDecoder(bytes.NewReader(raw))
-	dec.KnownFields(true)
-	if err := dec.Decode(&cfg); err != nil {
-		return nil, fmt.Errorf("load config %q: %w", configPath, err)
-	}
-	if err := cfg.Validate(); err != nil {
-		return nil, fmt.Errorf("load config %q: %w", configPath, err)
-	}
 	return &cfg, nil
 }

@@ -2,6 +2,11 @@ package engine
 
 import "fmt"
 
+// Validator is an interface that defines a method for validating configuration.
+type Validator interface {
+	Validate() error
+}
+
 // ConfigError reports a config field with an invalid value.
 type ConfigError struct {
 	Field  string
